@@ -1,0 +1,6 @@
+{
+  "name": "NaskahKu",
+  "description": "Aplikasi pengolah kata dan catatan penulisan novel berbasis SQLite dengan mode fokus, wallpaper kustom, dan asisten AI Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
