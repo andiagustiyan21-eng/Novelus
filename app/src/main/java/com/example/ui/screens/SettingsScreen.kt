@@ -42,8 +42,10 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.UploadFile
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,15 +100,20 @@ import com.example.data.local.ThemeAccentPreset
 import com.example.data.local.UserEditorSettings
 import com.example.data.local.WallpaperOption
 import com.example.ui.components.AccentColorPickerContent
+import com.example.ui.components.CardOverflowMenu
 import com.example.ui.components.ChapterFormDialog
 import com.example.ui.components.ConfirmDeleteDialog
+import com.example.ui.components.EmptyStatePanel
 import com.example.ui.components.NoteFormDialog
 import com.example.ui.components.NovelFormDialog
+import com.example.ui.components.OverflowAction
 import com.example.ui.components.PreviewDetailDialog
 import com.example.ui.components.WallpaperBackground
+import com.example.ui.components.hairlineBorder
 import com.example.ui.theme.DmSansFontFamily
 import com.example.ui.theme.LiterataFontFamily
 import com.example.ui.theme.resolveFontFamily
+import com.example.ui.theme.tabularNums
 import com.example.ui.theme.toComposeFontFamily
 import com.example.ui.theme.toComposeFontFamilyOrNull
 import java.io.File
@@ -213,7 +220,7 @@ fun SettingsScreen(
                         }
                     },
                     title = {
-                        Text("Pengaturan, Mode & Data", style = MaterialTheme.typography.titleLarge)
+                        Text("Pengaturan", style = MaterialTheme.typography.titleLarge)
                     }
                 )
             }
@@ -259,7 +266,9 @@ fun SettingsScreen(
                                         },
                                         border = if (selected) {
                                             androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                                        } else null,
+                                        } else {
+                                            hairlineBorder()
+                                        },
                                         modifier = Modifier
                                             .fillMaxWidth(0.48f)
                                             .testTag("mode_option_${mode.name}")
@@ -297,7 +306,7 @@ fun SettingsScreen(
                     item {
                         SettingsSectionCard(
                             icon = Icons.Default.ColorLens,
-                            title = "Warna Tema Aplikasi"
+                            title = "Warna Aksen"
                         ) {
                             AccentColorPickerContent(
                                 accentPreset = settings.accentPreset,
@@ -312,7 +321,7 @@ fun SettingsScreen(
                     item {
                         SettingsSectionCard(
                             icon = Icons.Default.Wallpaper,
-                            title = "Wallpaper Latar & Keterbacaan"
+                            title = "Wallpaper Latar"
                         ) {
                             Row(
                                 modifier = Modifier
@@ -437,7 +446,7 @@ fun SettingsScreen(
                     item {
                         SettingsSectionCard(
                             icon = Icons.Default.TextFields,
-                            title = "Tipografi, Impor Font & Ruang Tulis"
+                            title = "Tipografi & Ruang Tulis"
                         ) {
                             // Font Menu / Sistem (UI)
                             Text("Font Menu & Antarmuka (Sistem)", style = MaterialTheme.typography.labelLarge)
@@ -479,9 +488,10 @@ fun SettingsScreen(
                             }
 
                             Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                                 shape = RoundedCornerShape(12.dp),
+                                border = hairlineBorder(),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
@@ -492,7 +502,7 @@ fun SettingsScreen(
                                 )
                             }
 
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                             // Font Editor Naskah
                             Text("Font Editor Naskah", style = MaterialTheme.typography.labelLarge)
@@ -556,9 +566,10 @@ fun SettingsScreen(
 
                             // Live Editor Typography Preview
                             Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
                                 contentColor = MaterialTheme.colorScheme.onSurface,
                                 shape = RoundedCornerShape(12.dp),
+                                border = hairlineBorder(),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
@@ -570,7 +581,7 @@ fun SettingsScreen(
                                 )
                             }
 
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                             // Impor Font Kustom (.ttf / .otf)
                             Text("Impor Font Pribadi (.ttf / .otf)", style = MaterialTheme.typography.labelLarge)
@@ -621,9 +632,10 @@ fun SettingsScreen(
                                     )
                                     settings.importedFonts.forEach { custom ->
                                         Surface(
-                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                             shape = RoundedCornerShape(12.dp),
+                                            border = hairlineBorder(),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
@@ -668,7 +680,7 @@ fun SettingsScreen(
                                 }
                             }
 
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                             Text("Target Kata Harian", style = MaterialTheme.typography.labelLarge)
                             FlowRow(
@@ -698,15 +710,15 @@ fun SettingsScreen(
                         }
                     }
 
-                    // 5. Manajer Data SQLite (Lihat, Edit, Hapus)
+                    // 5. Arsip & Kelola Naskah
                     item {
                         SettingsSectionCard(
                             icon = Icons.Default.Storage,
-                            title = "Kelola Data SQLite (Lihat, Edit & Hapus)"
+                            title = "Arsip & Kelola Naskah"
                         ) {
                             Text(
-                                text = "Total tersimpan: ${novels.size} Novel • ${allChapters.size} Bab • ${allNotes.size} Catatan",
-                                style = MaterialTheme.typography.bodyMedium,
+                                text = "Tersimpan: ${novels.size} Novel • ${allChapters.size} Bab • ${allNotes.size} Catatan",
+                                style = MaterialTheme.typography.bodyMedium.tabularNums(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -731,70 +743,100 @@ fun SettingsScreen(
 
                     when (dataManagerTab) {
                         0 -> {
-                            items(novels, key = { "mgr_novel_${it.novel.id}" }) { item ->
-                                DataManagerRowCard(
-                                    title = item.novel.title,
-                                    subtitle = "${item.novel.genre} • ${item.chapterCount} bab • ${item.totalWords} kata",
-                                    onView = {
-                                        previewTitle = item.novel.title
-                                        previewSub = "${item.novel.genre} • ${item.novel.status}"
-                                        previewBody = item.novel.synopsis
-                                        previewEditAction = { editingNovel = item.novel }
-                                        showPreviewDialog = true
-                                    },
-                                    onEdit = { editingNovel = item.novel },
-                                    onDelete = {
-                                        deleteTitle = "Hapus Novel?"
-                                        deleteMessage = "Novel \"${item.novel.title}\" dan semua bab/catatannya akan dihapus dari SQLite."
-                                        deleteAction = { onDeleteNovel(item.novel.id) }
-                                        showDeleteConfirm = true
-                                    }
-                                )
+                            if (novels.isEmpty()) {
+                                item {
+                                    EmptyStatePanel(
+                                        icon = Icons.Default.Storage,
+                                        title = "Arsip novel masih kosong",
+                                        subtitle = "Novel yang kamu buat di Rak Buku akan muncul di sini."
+                                    )
+                                }
+                            } else {
+                                items(novels, key = { "mgr_novel_${it.novel.id}" }) { item ->
+                                    DataManagerRowCard(
+                                        title = item.novel.title,
+                                        subtitle = "${item.novel.genre} • ${item.chapterCount} bab • ${item.totalWords} kata",
+                                        onView = {
+                                            previewTitle = item.novel.title
+                                            previewSub = "${item.novel.genre} • ${item.novel.status}"
+                                            previewBody = item.novel.synopsis
+                                            previewEditAction = { editingNovel = item.novel }
+                                            showPreviewDialog = true
+                                        },
+                                        onEdit = { editingNovel = item.novel },
+                                        onDelete = {
+                                            deleteTitle = "Hapus Novel?"
+                                            deleteMessage = "Novel \"${item.novel.title}\" beserta semua bab dan catatannya akan dihapus permanen dari perangkat."
+                                            deleteAction = { onDeleteNovel(item.novel.id) }
+                                            showDeleteConfirm = true
+                                        }
+                                    )
+                                }
                             }
                         }
                         1 -> {
-                            items(allChapters, key = { "mgr_ch_${it.id}" }) { ch ->
-                                DataManagerRowCard(
-                                    title = "Bab ${ch.chapterNumber}: ${ch.title}",
-                                    subtitle = "${ch.status} • ${ch.wordCount} kata",
-                                    onView = {
-                                        previewTitle = "Bab ${ch.chapterNumber}: ${ch.title}"
-                                        previewSub = "${ch.status} • ${ch.wordCount} kata"
-                                        previewBody = ch.contentText
-                                        previewEditAction = { onOpenChapterEditor(ch.novelId, ch.id) }
-                                        showPreviewDialog = true
-                                    },
-                                    onEdit = { editingChapter = ch },
-                                    onDelete = {
-                                        deleteTitle = "Hapus Bab?"
-                                        deleteMessage = "Bab \"${ch.title}\" akan dihapus permanen dari SQLite."
-                                        deleteAction = { onDeleteChapter(ch.id) }
-                                        showDeleteConfirm = true
-                                    }
-                                )
+                            if (allChapters.isEmpty()) {
+                                item {
+                                    EmptyStatePanel(
+                                        icon = Icons.Default.Storage,
+                                        title = "Belum ada bab tersimpan",
+                                        subtitle = "Bab yang kamu tulis di dalam novel akan tampil di sini."
+                                    )
+                                }
+                            } else {
+                                items(allChapters, key = { "mgr_ch_${it.id}" }) { ch ->
+                                    DataManagerRowCard(
+                                        title = "Bab ${ch.chapterNumber}: ${ch.title}",
+                                        subtitle = "${ch.status} • ${ch.wordCount} kata",
+                                        onView = {
+                                            previewTitle = "Bab ${ch.chapterNumber}: ${ch.title}"
+                                            previewSub = "${ch.status} • ${ch.wordCount} kata"
+                                            previewBody = ch.contentText
+                                            previewEditAction = { onOpenChapterEditor(ch.novelId, ch.id) }
+                                            showPreviewDialog = true
+                                        },
+                                        onEdit = { editingChapter = ch },
+                                        onDelete = {
+                                            deleteTitle = "Hapus Bab?"
+                                            deleteMessage = "Bab \"${ch.title}\" akan dihapus permanen dari perangkat."
+                                            deleteAction = { onDeleteChapter(ch.id) }
+                                            showDeleteConfirm = true
+                                        }
+                                    )
+                                }
                             }
                         }
                         else -> {
-                            items(allNotes, key = { "mgr_note_${it.id}" }) { note ->
-                                val catLabel = NoteCategory.fromName(note.category).label
-                                DataManagerRowCard(
-                                    title = note.title,
-                                    subtitle = "$catLabel${if (note.subtitle.isNotBlank()) " • ${note.subtitle}" else ""}",
-                                    onView = {
-                                        previewTitle = note.title
-                                        previewSub = "$catLabel • ${note.subtitle}"
-                                        previewBody = note.contentText
-                                        previewEditAction = { onOpenNoteEditor(note.novelId, note.id) }
-                                        showPreviewDialog = true
-                                    },
-                                    onEdit = { editingNote = note },
-                                    onDelete = {
-                                        deleteTitle = "Hapus Catatan?"
-                                        deleteMessage = "Catatan \"${note.title}\" akan dihapus permanen dari SQLite."
-                                        deleteAction = { onDeleteNote(note.id) }
-                                        showDeleteConfirm = true
-                                    }
-                                )
+                            if (allNotes.isEmpty()) {
+                                item {
+                                    EmptyStatePanel(
+                                        icon = Icons.Default.Storage,
+                                        title = "Belum ada catatan tersimpan",
+                                        subtitle = "Catatan karakter, dunia, atau alur cerita akan tampil di sini."
+                                    )
+                                }
+                            } else {
+                                items(allNotes, key = { "mgr_note_${it.id}" }) { note ->
+                                    val catLabel = NoteCategory.fromName(note.category).label
+                                    DataManagerRowCard(
+                                        title = note.title,
+                                        subtitle = "$catLabel${if (note.subtitle.isNotBlank()) " • ${note.subtitle}" else ""}",
+                                        onView = {
+                                            previewTitle = note.title
+                                            previewSub = "$catLabel • ${note.subtitle}"
+                                            previewBody = note.contentText
+                                            previewEditAction = { onOpenNoteEditor(note.novelId, note.id) }
+                                            showPreviewDialog = true
+                                        },
+                                        onEdit = { editingNote = note },
+                                        onDelete = {
+                                            deleteTitle = "Hapus Catatan?"
+                                            deleteMessage = "Catatan \"${note.title}\" akan dihapus permanen dari perangkat."
+                                            deleteAction = { onDeleteNote(note.id) }
+                                            showDeleteConfirm = true
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -889,22 +931,29 @@ private fun SettingsSectionCard(
     content: @Composable () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
+        border = hairlineBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
             content()
@@ -923,18 +972,19 @@ private fun DataManagerRowCard(
     Surface(
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = RoundedCornerShape(14.dp),
-        tonalElevation = 1.dp,
+        shape = RoundedCornerShape(16.dp),
+        border = hairlineBorder(),
+        onClick = onView,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
@@ -943,28 +993,26 @@ private fun DataManagerRowCard(
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.tabularNums(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Row {
-                IconButton(onClick = onView) {
-                    Icon(Icons.Default.Visibility, contentDescription = "Lihat Data", modifier = Modifier.size(18.dp))
-                }
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit Data", modifier = Modifier.size(18.dp))
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Default.DeleteOutline,
-                        contentDescription = "Hapus Data",
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp)
+            CardOverflowMenu(
+                contentDescription = "Menu aksi untuk $title",
+                actions = listOf(
+                    OverflowAction("Pratinjau", Icons.Outlined.Visibility, onClick = onView),
+                    OverflowAction("Sunting", Icons.Outlined.Edit, onClick = onEdit),
+                    OverflowAction(
+                        label = "Hapus",
+                        icon = Icons.Outlined.DeleteOutline,
+                        onClick = onDelete,
+                        isDestructive = true,
+                        showDividerBefore = true
                     )
-                }
-            }
+                )
+            )
         }
     }
 }

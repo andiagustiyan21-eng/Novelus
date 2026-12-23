@@ -493,34 +493,27 @@ fun EditorAiBottomSheet(
                 value = customInstruction,
                 onValueChange = { customInstruction = it },
                 label = { Text("Arahan tambahan (opsional)") },
-                placeholder = { Text("Misal: Buat suasana lebih tegang atau tambahkan konflik") },
+                placeholder = { Text("Misal: Buat suasana lebih tegang...") },
                 minLines = 2,
                 maxLines = 3,
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                NovelAiAction.entries.forEach { action ->
-                    FilterChip(
-                        selected = false,
-                        onClick = {
-                            val combined = buildString {
-                                if (currentChapterText.isNotBlank()) {
-                                    appendLine(currentChapterText.takeLast(1600))
-                                }
-                                if (customInstruction.isNotBlank()) {
-                                    appendLine("\nInstruksi penulis: $customInstruction")
-                                }
-                            }
-                            onRunAction(action, combined)
-                        },
-                        label = { Text(action.title) }
-                    )
+            AiActionGrid(
+                compact = true,
+                onActionClick = { action ->
+                    val combined = buildString {
+                        if (currentChapterText.isNotBlank()) {
+                            appendLine(currentChapterText.takeLast(1600))
+                        }
+                        if (customInstruction.isNotBlank()) {
+                            appendLine("\nInstruksi penulis: $customInstruction")
+                        }
+                    }
+                    onRunAction(action, combined)
                 }
-            }
+            )
 
             when (aiState) {
                 AiUiState.Idle -> Unit
@@ -546,9 +539,10 @@ fun EditorAiBottomSheet(
                     val finished = aiState is AiUiState.Success
 
                     Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
                         shape = RoundedCornerShape(16.dp),
+                        border = hairlineBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -586,18 +580,7 @@ fun EditorAiBottomSheet(
                     }
                 }
                 is AiUiState.Error -> {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = aiState.message,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
+                    AiErrorBanner(message = aiState.message)
                 }
             }
         }

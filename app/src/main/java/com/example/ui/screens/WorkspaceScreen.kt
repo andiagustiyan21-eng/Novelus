@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,15 +28,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -43,8 +42,15 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +58,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -91,11 +98,19 @@ import com.example.data.local.NovelEntity
 import com.example.data.local.StoryNoteEntity
 import com.example.data.local.UserEditorSettings
 import com.example.editor.RichTextCodec
+import com.example.ui.components.AiActionGrid
+import com.example.ui.components.AiErrorBanner
+import com.example.ui.components.CardOverflowMenu
 import com.example.ui.components.ChapterFormDialog
 import com.example.ui.components.ConfirmDeleteDialog
+import com.example.ui.components.EmptyStatePanel
 import com.example.ui.components.NoteFormDialog
+import com.example.ui.components.OverflowAction
 import com.example.ui.components.PreviewDetailDialog
+import com.example.ui.components.SprintCountdownRing
 import com.example.ui.components.WallpaperBackground
+import com.example.ui.components.hairlineBorder
+import com.example.ui.theme.tabularNums
 import com.example.ui.viewmodel.AiUiState
 import com.example.ui.viewmodel.ChatBubble
 
@@ -176,7 +191,7 @@ fun WorkspaceScreen(
                             )
                             Text(
                                 text = "${chapters.size} Bab • $totalWords kata",
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall.tabularNums(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -195,38 +210,62 @@ fun WorkspaceScreen(
                 )
             },
             bottomBar = {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
-                        label = { Text("Naskah") },
-                        modifier = Modifier.testTag("nav_tab_chapters")
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Default.AutoStories, contentDescription = null) },
-                        label = { Text("Catatan") },
-                        modifier = Modifier.testTag("nav_tab_notes")
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
-                        label = { Text("AI Gemini") },
-                        modifier = Modifier.testTag("nav_tab_ai")
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = { Icon(Icons.Default.Insights, contentDescription = null) },
-                        label = { Text("Progres") },
-                        modifier = Modifier.testTag("nav_tab_stats")
-                    )
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        tonalElevation = 0.dp
+                    ) {
+                        NavigationBarItem(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selectedTab == 0) Icons.AutoMirrored.Filled.MenuBook else Icons.AutoMirrored.Outlined.MenuBook,
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text("Naskah") },
+                            modifier = Modifier.testTag("nav_tab_chapters")
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selectedTab == 1) Icons.Filled.AutoStories else Icons.Outlined.AutoStories,
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text("Catatan") },
+                            modifier = Modifier.testTag("nav_tab_notes")
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 2,
+                            onClick = { selectedTab = 2 },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selectedTab == 2) Icons.Filled.AutoAwesome else Icons.Outlined.AutoAwesome,
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text("AI Gemini") },
+                            modifier = Modifier.testTag("nav_tab_ai")
+                        )
+                        NavigationBarItem(
+                            selected = selectedTab == 3,
+                            onClick = { selectedTab = 3 },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selectedTab == 3) Icons.Filled.Insights else Icons.Outlined.Insights,
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text("Progres") },
+                            modifier = Modifier.testTag("nav_tab_stats")
+                        )
+                    }
                 }
             },
             floatingActionButton = {
@@ -252,51 +291,57 @@ fun WorkspaceScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.TopCenter
             ) {
-                when (selectedTab) {
-                    0 -> ChaptersTabContent(
-                        chapters = chapters,
-                        onOpenEditor = onOpenChapterEditor,
-                        onPreview = { previewChapter = it },
-                        onEditInfo = { editingChapterInfo = it },
-                        onMove = onMoveChapter,
-                        onDelete = { deletingChapter = it }
-                    )
-                    1 -> NotesTabContent(
-                        notes = notes,
-                        selectedCategory = activeNoteCategory,
-                        onSelectCategory = { activeNoteCategory = it },
-                        onOpenEditor = onOpenNoteEditor,
-                        onPreview = { previewNote = it },
-                        onTogglePin = onTogglePinNote,
-                        onDelete = { deletingNote = it }
-                    )
-                    2 -> AiStudioTabContent(
-                        novel = novel,
-                        chapters = chapters,
-                        aiState = aiState,
-                        chatMessages = chatMessages,
-                        onRunAiAction = onRunAiAction,
-                        onSaveAsNote = { category, title, content ->
-                            onCreateNote(category, title, "Dihasilkan Gemini AI", content, "ai-gemini")
-                        },
-                        onCreateChapterFromAi = { title, content ->
-                            onCreateChapter(title, "Dibuat dengan bantuan Gemini AI", "Draf", content)
-                        },
-                        onSendChatMessage = onSendChatMessage,
-                        onClearChat = onClearChat
-                    )
-                    3 -> ProgressAndSprintTabContent(
-                        novel = novel,
-                        chapters = chapters,
-                        notes = notes,
-                        settings = settings,
-                        sprintMinutes = sprintMinutes,
-                        sprintSecondsLeft = sprintSecondsLeft,
-                        isSprintRunning = isSprintRunning,
-                        onSetSprintDuration = onSetSprintDuration,
-                        onToggleSprintTimer = onToggleSprintTimer,
-                        onResetSprintTimer = onResetSprintTimer
-                    )
+                Crossfade(
+                    targetState = selectedTab,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "workspace_tab_crossfade"
+                ) { tab ->
+                    when (tab) {
+                        0 -> ChaptersTabContent(
+                            chapters = chapters,
+                            onOpenEditor = onOpenChapterEditor,
+                            onPreview = { previewChapter = it },
+                            onEditInfo = { editingChapterInfo = it },
+                            onMove = onMoveChapter,
+                            onDelete = { deletingChapter = it }
+                        )
+                        1 -> NotesTabContent(
+                            notes = notes,
+                            selectedCategory = activeNoteCategory,
+                            onSelectCategory = { activeNoteCategory = it },
+                            onOpenEditor = onOpenNoteEditor,
+                            onPreview = { previewNote = it },
+                            onTogglePin = onTogglePinNote,
+                            onDelete = { deletingNote = it }
+                        )
+                        2 -> AiStudioTabContent(
+                            novel = novel,
+                            chapters = chapters,
+                            aiState = aiState,
+                            chatMessages = chatMessages,
+                            onRunAiAction = onRunAiAction,
+                            onSaveAsNote = { category, title, content ->
+                                onCreateNote(category, title, "Dihasilkan Gemini AI", content, "ai-gemini")
+                            },
+                            onCreateChapterFromAi = { title, content ->
+                                onCreateChapter(title, "Dibuat dengan bantuan Gemini AI", "Draf", content)
+                            },
+                            onSendChatMessage = onSendChatMessage,
+                            onClearChat = onClearChat
+                        )
+                        3 -> ProgressAndSprintTabContent(
+                            novel = novel,
+                            chapters = chapters,
+                            notes = notes,
+                            settings = settings,
+                            sprintMinutes = sprintMinutes,
+                            sprintSecondsLeft = sprintSecondsLeft,
+                            isSprintRunning = isSprintRunning,
+                            onSetSprintDuration = onSetSprintDuration,
+                            onToggleSprintTimer = onToggleSprintTimer,
+                            onResetSprintTimer = onResetSprintTimer
+                        )
+                    }
                 }
             }
         }
@@ -340,7 +385,7 @@ fun WorkspaceScreen(
     deletingChapter?.let { ch ->
         ConfirmDeleteDialog(
             title = "Hapus Bab ${ch.chapterNumber}?",
-            message = "Bab \"${ch.title}\" (${ch.wordCount} kata) akan dihapus permanen dari SQLite.",
+            message = "Bab \"${ch.title}\" (${ch.wordCount} kata) akan dihapus permanen dari perangkat.",
             onDismiss = { deletingChapter = null },
             onConfirm = {
                 onDeleteChapter(ch.id)
@@ -401,46 +446,34 @@ private fun ChaptersTabContent(
             .fillMaxSize()
             .widthIn(max = 680.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (chapters.isEmpty()) {
             item {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text("Belum ada bab", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "Tekan \"Bab Baru\" untuk mulai menulis bab pertama novelmu.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                EmptyStatePanel(
+                    icon = Icons.AutoMirrored.Outlined.MenuBook,
+                    title = "Belum ada bab",
+                    subtitle = "Ketuk \"Bab Baru\" untuk mulai menulis bab pertama novelmu."
+                )
             }
         } else {
             items(chapters, key = { it.id }) { chapter ->
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
+                    border = hairlineBorder(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onOpenEditor(chapter.id) }
                         .testTag("chapter_card_${chapter.id}")
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -450,7 +483,7 @@ private fun ChaptersTabContent(
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).padding(end = 8.dp)
                             ) {
                                 Surface(
                                     color = MaterialTheme.colorScheme.primaryContainer,
@@ -459,7 +492,7 @@ private fun ChaptersTabContent(
                                 ) {
                                     Text(
                                         text = "Bab ${chapter.chapterNumber}",
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelMedium.tabularNums(),
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
@@ -502,38 +535,45 @@ private fun ChaptersTabContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${chapter.wordCount} kata • ~${RichTextCodec.estimateReadingMinutes(chapter.wordCount)} mnt",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "${chapter.wordCount} kata • ~${RichTextCodec.estimateReadingMinutes(chapter.wordCount)} mnt baca",
+                                style = MaterialTheme.typography.labelSmall.tabularNums(),
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            Row {
-                                IconButton(
-                                    onClick = { onMove(chapter.id, true) },
-                                    enabled = chapter.chapterNumber > 1
-                                ) {
-                                    Icon(Icons.Default.ArrowUpward, contentDescription = "Naikkan Bab", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(
-                                    onClick = { onMove(chapter.id, false) },
-                                    enabled = chapter.chapterNumber < chapters.size
-                                ) {
-                                    Icon(Icons.Default.ArrowDownward, contentDescription = "Turunkan Bab", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { onPreview(chapter) }) {
-                                    Icon(Icons.Default.Visibility, contentDescription = "Lihat Bab", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { onEditInfo(chapter) }) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Edit Info Bab", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { onDelete(chapter) }) {
-                                    Icon(
-                                        Icons.Default.DeleteOutline,
-                                        contentDescription = "Hapus Bab",
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(18.dp)
+                            CardOverflowMenu(
+                                contentDescription = "Menu aksi bab ${chapter.chapterNumber}",
+                                actions = listOf(
+                                    OverflowAction(
+                                        label = "Pratinjau Bab",
+                                        icon = Icons.Outlined.Visibility,
+                                        onClick = { onPreview(chapter) }
+                                    ),
+                                    OverflowAction(
+                                        label = "Ubah Info Bab",
+                                        icon = Icons.Outlined.Edit,
+                                        onClick = { onEditInfo(chapter) }
+                                    ),
+                                    OverflowAction(
+                                        label = "Naikkan Urutan",
+                                        icon = Icons.Outlined.ArrowUpward,
+                                        enabled = chapter.chapterNumber > 1,
+                                        onClick = { onMove(chapter.id, true) },
+                                        showDividerBefore = true
+                                    ),
+                                    OverflowAction(
+                                        label = "Turunkan Urutan",
+                                        icon = Icons.Outlined.ArrowDownward,
+                                        enabled = chapter.chapterNumber < chapters.size,
+                                        onClick = { onMove(chapter.id, false) }
+                                    ),
+                                    OverflowAction(
+                                        label = "Hapus Bab",
+                                        icon = Icons.Outlined.DeleteOutline,
+                                        onClick = { onDelete(chapter) },
+                                        isDestructive = true,
+                                        showDividerBefore = true
                                     )
-                                }
-                            }
+                                )
+                            )
                         }
                     }
                 }
@@ -562,7 +602,7 @@ private fun NotesTabContent(
             .fillMaxSize()
             .widthIn(max = 680.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             Row(
@@ -589,42 +629,30 @@ private fun NotesTabContent(
 
         if (filtered.isEmpty()) {
             item {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    shape = RoundedCornerShape(18.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text("Belum ada catatan di kategori ini", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            "Simpan profil karakter, peta dunia, garis alur, atau ide riset agar novelmu terstruktur.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                EmptyStatePanel(
+                    icon = Icons.Outlined.AutoStories,
+                    title = "Belum ada catatan di kategori ini",
+                    subtitle = "Simpan profil karakter, peta dunia, garis alur, atau ide riset agar novelmu terstruktur."
+                )
             }
         } else {
             items(filtered, key = { it.id }) { note ->
                 val cat = NoteCategory.fromName(note.category)
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         contentColor = MaterialTheme.colorScheme.onSurface
                     ),
+                    border = hairlineBorder(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onOpenEditor(note.id) }
                         .testTag("note_card_${note.id}")
                 ) {
                     Column(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Row(
@@ -644,29 +672,37 @@ private fun NotesTabContent(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
-                            Row {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { onTogglePin(note) }) {
                                     Icon(
                                         imageVector = if (note.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                        contentDescription = "Sematkan Catatan",
+                                        contentDescription = if (note.isPinned) "Lepas sematan catatan" else "Sematkan catatan",
                                         tint = if (note.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
-                                IconButton(onClick = { onPreview(note) }) {
-                                    Icon(Icons.Default.Visibility, contentDescription = "Lihat Catatan", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { onOpenEditor(note.id) }) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Edit Catatan", modifier = Modifier.size(18.dp))
-                                }
-                                IconButton(onClick = { onDelete(note) }) {
-                                    Icon(
-                                        Icons.Default.DeleteOutline,
-                                        contentDescription = "Hapus Catatan",
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(18.dp)
+                                CardOverflowMenu(
+                                    contentDescription = "Menu aksi catatan ${note.title}",
+                                    actions = listOf(
+                                        OverflowAction(
+                                            label = "Lihat Catatan",
+                                            icon = Icons.Outlined.Visibility,
+                                            onClick = { onPreview(note) }
+                                        ),
+                                        OverflowAction(
+                                            label = "Sunting Catatan",
+                                            icon = Icons.Outlined.Edit,
+                                            onClick = { onOpenEditor(note.id) }
+                                        ),
+                                        OverflowAction(
+                                            label = "Hapus Catatan",
+                                            icon = Icons.Outlined.DeleteOutline,
+                                            onClick = { onDelete(note) },
+                                            isDestructive = true,
+                                            showDividerBefore = true
+                                        )
                                     )
-                                }
+                                )
                             }
                         }
                         Text(note.title, style = MaterialTheme.typography.titleMedium)
@@ -743,43 +779,48 @@ private fun AiStudioTabContent(
                 Surface(
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    border = hairlineBorder(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Studio Gemini • ${novel?.title ?: "Novel"}",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Studio Gemini",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            Text(
+                                text = "Konteks aktif: ${novel?.title ?: "Novel"}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         OutlinedTextField(
                             value = promptInput,
                             onValueChange = { promptInput = it },
-                            label = { Text("Tulis ide, potongan adegan, atau arahan untuk Gemini") },
-                            placeholder = { Text("Misal: Buatkan karakter antagonis seorang pelukis misterius...") },
+                            label = { Text("Ide atau arahan adegan") },
+                            placeholder = { Text("Misal: Buat karakter antagonis pelukis misterius...") },
                             minLines = 3,
                             maxLines = 5,
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth().testTag("ai_studio_prompt_input")
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            NovelAiAction.entries.forEach { action ->
-                                FilterChip(
-                                    selected = false,
-                                    onClick = {
-                                        savedFeedback = null
-                                        val fallbackContext = chapters.lastOrNull()?.contentText.orEmpty()
-                                        val combined = promptInput.ifBlank { fallbackContext }
-                                        onRunAiAction(action, combined)
-                                    },
-                                    label = { Text(action.title) }
-                                )
+                        Text(
+                            text = "Pilih alat cepat",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        AiActionGrid(
+                            onActionClick = { action ->
+                                savedFeedback = null
+                                val fallbackContext = chapters.lastOrNull()?.contentText.orEmpty()
+                                val combined = promptInput.ifBlank { fallbackContext }
+                                onRunAiAction(action, combined)
                             }
-                        }
+                        )
                     }
                 }
             }
@@ -788,13 +829,14 @@ private fun AiStudioTabContent(
                 when (aiState) {
                     AiUiState.Idle -> {
                         Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.88f),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             shape = RoundedCornerShape(16.dp),
+                            border = hairlineBorder(alpha = 0.65f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Pilih salah satu tombol di atas untuk menghasilkan karakter, ide plot twist, dialog, atau kelanjutan cerita dengan Gemini.",
+                                text = "Ketuk salah satu kartu di atas untuk membuat karakter, ide plot twist, dialog, atau lanjutan cerita.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(16.dp)
                             )
@@ -805,6 +847,7 @@ private fun AiStudioTabContent(
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                             contentColor = MaterialTheme.colorScheme.onSurface,
                             shape = RoundedCornerShape(16.dp),
+                            border = hairlineBorder(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -812,8 +855,8 @@ private fun AiStudioTabContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                CircularProgressIndicator(modifier = Modifier.size(22.dp))
-                                Text("Menghubungi Gemini AI...", style = MaterialTheme.typography.bodyMedium)
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                                Text("Merangkai gagasan dengan Gemini...", style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                     }
@@ -827,12 +870,13 @@ private fun AiStudioTabContent(
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                             contentColor = MaterialTheme.colorScheme.onSurface,
                             shape = RoundedCornerShape(18.dp),
-                            tonalElevation = 2.dp,
+                            border = hairlineBorder(),
+                            tonalElevation = 1.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Text(
                                     text = title,
@@ -856,7 +900,7 @@ private fun AiStudioTabContent(
                                     ) {
                                         OutlinedButton(onClick = {
                                             clipboard.setText(AnnotatedString(text))
-                                            savedFeedback = "Teks disalin ke papan klip."
+                                            savedFeedback = "Teks disalin."
                                         }) {
                                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.size(6.dp))
@@ -866,14 +910,14 @@ private fun AiStudioTabContent(
                                             Button(onClick = {
                                                 val cat = if (title.contains("Karakter")) NoteCategory.KARAKTER else NoteCategory.DUNIA
                                                 onSaveAsNote(cat, "$title (AI)", text)
-                                                savedFeedback = "Tersimpan ke Catatan ${cat.label}!"
+                                                savedFeedback = "Tersimpan ke Catatan ${cat.label}."
                                             }) {
                                                 Text("Simpan ke Catatan")
                                             }
                                         } else {
                                             Button(onClick = {
                                                 onCreateChapterFromAi("Draf AI: $title", text)
-                                                savedFeedback = "Disimpan sebagai Bab baru di Naskah!"
+                                                savedFeedback = "Disimpan sebagai Bab baru."
                                             }) {
                                                 Text("Jadikan Bab Baru")
                                             }
@@ -884,18 +928,7 @@ private fun AiStudioTabContent(
                         }
                     }
                     is AiUiState.Error -> {
-                        Surface(
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = aiState.message,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(16.dp)
-                            )
-                        }
+                        AiErrorBanner(message = aiState.message)
                     }
                 }
             }
@@ -907,7 +940,7 @@ private fun AiStudioTabContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Diskusi Kreatif dengan Gemini",
+                        text = "Diskusi Kreatif",
                         style = MaterialTheme.typography.titleMedium
                     )
                     if (chatMessages.isNotEmpty()) {
@@ -921,23 +954,25 @@ private fun AiStudioTabContent(
             if (chatMessages.isEmpty()) {
                 item {
                     Surface(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        border = hairlineBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(18.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Tanyakan apa saja tentang novel \"${novel?.title ?: "kamu"}\":",
-                                style = MaterialTheme.typography.bodyMedium
+                                text = "Tanyakan apa saja tentang \"${novel?.title ?: "novelmu"}\":",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             val starters = listOf(
-                                "Bantu perkuat motivasi tokoh utama",
-                                "Berikan ide konflik untuk bab berikutnya",
-                                "Kritik dan saran untuk sinopsis novel ini"
+                                "Perkuat motivasi tokoh utama",
+                                "Ide konflik untuk bab berikutnya",
+                                "Masukan untuk sinopsis novel ini"
                             )
                             starters.forEach { suggestion ->
                                 FilterChip(
@@ -968,10 +1003,11 @@ private fun AiStudioTabContent(
                                 MaterialTheme.colorScheme.onSurface
                             },
                             shape = RoundedCornerShape(16.dp),
+                            border = if (alignEnd) null else hairlineBorder(),
                             tonalElevation = 1.dp,
                             modifier = Modifier.widthIn(max = 520.dp)
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
+                            Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
                                     text = msg.text.ifBlank { if (msg.isStreaming) "Mengetik..." else "" },
                                     style = MaterialTheme.typography.bodyLarge
@@ -1060,31 +1096,41 @@ private fun ProgressAndSprintTabContent(
             Surface(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
+                border = hairlineBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Progres Naskah Novel", style = MaterialTheme.typography.titleLarge)
+                    Text("Progres Naskah", style = MaterialTheme.typography.titleLarge)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        Text("$totalWords kata tertulis", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        Text("$percent% dari $target", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "$totalWords kata",
+                            style = MaterialTheme.typography.headlineSmall.tabularNums(),
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "$percent% dari $target",
+                            style = MaterialTheme.typography.labelLarge.tabularNums(),
+                            color = MaterialTheme.colorScheme.primary
+                        )
                     }
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(10.dp)
+                            .height(8.dp)
                             .clip(RoundedCornerShape(6.dp))
                     )
                     Text(
-                        text = "Estimasi durasi baca: ~${RichTextCodec.estimateReadingMinutes(totalWords)} menit • Target harian: ${settings.dailyWordGoal} kata",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "Estimasi baca ~${RichTextCodec.estimateReadingMinutes(totalWords)} menit • Target harian ${settings.dailyWordGoal} kata",
+                        style = MaterialTheme.typography.bodySmall.tabularNums(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1095,35 +1141,43 @@ private fun ProgressAndSprintTabContent(
             Surface(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
+                border = hairlineBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(Icons.Default.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Text("Sprint Menulis Fokus", style = MaterialTheme.typography.titleLarge)
+                        Text("Sprint Menulis", style = MaterialTheme.typography.titleLarge)
                     }
-                    Text(
-                        text = timeText,
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.primary
+
+                    SprintCountdownRing(
+                        secondsLeft = sprintSecondsLeft,
+                        totalMinutes = sprintMinutes,
+                        isRunning = isSprintRunning
                     )
+
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(10, 15, 25, 45).forEach { m ->
                             FilterChip(
                                 selected = sprintMinutes == m,
                                 onClick = { onSetSprintDuration(m) },
-                                label = { Text("${m}m") }
+                                label = { Text("${m}m", style = MaterialTheme.typography.labelLarge.tabularNums()) }
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Button(onClick = onToggleSprintTimer, modifier = Modifier.weight(1f)) {
                             Icon(
                                 imageVector = if (isSprintRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -1145,22 +1199,31 @@ private fun ProgressAndSprintTabContent(
             Surface(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
+                border = hairlineBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text("Ringkasan Catatan Cerita", style = MaterialTheme.typography.titleMedium)
-                    NoteCategory.entries.forEach { cat ->
+                    Text("Ringkasan Catatan", style = MaterialTheme.typography.titleMedium)
+                    NoteCategory.entries.forEachIndexed { idx, cat ->
                         val count = notes.count { it.category == cat.name }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(cat.label, style = MaterialTheme.typography.bodyMedium)
-                            Text("$count catatan", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                text = "$count catatan",
+                                style = MaterialTheme.typography.labelLarge.tabularNums(),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        if (idx < NoteCategory.entries.lastIndex) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }
                 }

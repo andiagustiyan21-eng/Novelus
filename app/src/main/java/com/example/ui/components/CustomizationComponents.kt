@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.ColorUtils
 import com.example.data.local.ThemeAccentPreset
+import com.example.ui.theme.tabularNums
 import kotlin.math.roundToInt
 
 @Composable
@@ -143,14 +144,14 @@ fun DailyGoalProgressRing(
                 )
                 Text(
                     text = "${percentInt.coerceAtMost(999)}%",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.tabularNums(),
                     fontWeight = FontWeight.Bold,
                     color = contentColor
                 )
             } else {
                 Text(
                     text = "$percentInt%",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.tabularNums(),
                     fontWeight = FontWeight.Bold,
                     color = contentColor
                 )
@@ -306,7 +307,9 @@ fun AccentColorPickerContent(
                     },
                     border = if (selected) {
                         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                    } else null,
+                    } else {
+                        hairlineBorder()
+                    },
                     modifier = Modifier
                         .fillMaxWidth(0.48f)
                         .testTag("accent_preset_${preset.name}")
@@ -375,9 +378,10 @@ fun AccentColorPickerContent(
 
         AnimatedVisibility(visible = showCustomPanel) {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.52f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = RoundedCornerShape(16.dp),
+                border = hairlineBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(

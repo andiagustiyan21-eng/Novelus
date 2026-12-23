@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -76,11 +78,14 @@ import com.example.editor.FormatType
 import com.example.editor.RichTextCodec
 import com.example.editor.RichTextVisualTransformation
 import com.example.editor.TextAlignmentMode
+import androidx.compose.ui.draw.clip
 import com.example.ui.components.EditorAiBottomSheet
 import com.example.ui.components.RichFormattingToolbar
 import com.example.ui.components.WallpaperBackground
+import com.example.ui.components.hairlineBorder
 import com.example.ui.theme.LiterataFontFamily
 import com.example.ui.theme.resolveFontFamily
+import com.example.ui.theme.tabularNums
 import com.example.ui.viewmodel.AiUiState
 import kotlinx.coroutines.delay
 
@@ -172,7 +177,7 @@ fun EditorScreen(
                 alignment.name
             )
             isDirty = false
-            lastSavedTime = "Tersimpan di SQLite"
+            lastSavedTime = "Tersimpan"
         } else if (!isChapter && note != null) {
             onSaveNote(
                 note.id,
@@ -185,7 +190,7 @@ fun EditorScreen(
                 note.isPinned
             )
             isDirty = false
-            lastSavedTime = "Tersimpan di SQLite"
+            lastSavedTime = "Tersimpan"
         }
     }
 
@@ -276,11 +281,27 @@ fun EditorScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (settings.showWordCountInEditor) {
-                                    Text(
-                                        text = "$wordCount kata • ~${readingMins} mnt • ${if (isDirty) "Menyimpan..." else lastSavedTime}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (isDirty) MaterialTheme.colorScheme.primary
+                                                    else MaterialTheme.colorScheme.secondary
+                                                )
+                                        )
+                                        Text(
+                                            text = "$wordCount kata • ~${readingMins} mnt • ${if (isDirty) "Menyimpan..." else lastSavedTime}",
+                                            style = MaterialTheme.typography.labelSmall.tabularNums(),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                             }
                         },
@@ -396,7 +417,8 @@ fun EditorScreen(
                         Surface(
                             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                             contentColor = MaterialTheme.colorScheme.onSurface,
-                            tonalElevation = 3.dp,
+                            border = hairlineBorder(),
+                            tonalElevation = 1.dp,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -607,20 +629,24 @@ fun EditorScreen(
                     Surface(
                         onClick = { isFocusMode = false },
                         shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                         contentColor = MaterialTheme.colorScheme.onSurface,
-                        tonalElevation = 4.dp,
+                        border = hairlineBorder(),
+                        tonalElevation = 2.dp,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(14.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(Icons.Default.CenterFocusWeak, contentDescription = "Keluar Mode Fokus", modifier = Modifier.size(18.dp))
-                            Text("$wordCount kata • Keluar Fokus", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = "$wordCount kata • Keluar Fokus",
+                                style = MaterialTheme.typography.labelMedium.tabularNums()
+                            )
                         }
                     }
                 }

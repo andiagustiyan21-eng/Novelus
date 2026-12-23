@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,13 +29,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.TrackChanges
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -67,16 +68,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.local.AppThemeMode
 import com.example.data.local.NovelEntity
 import com.example.data.local.NovelWithStats
 import com.example.data.local.UserEditorSettings
+import com.example.ui.components.CardOverflowMenu
 import com.example.ui.components.ConfirmDeleteDialog
 import com.example.ui.components.DailyGoalDialog
 import com.example.ui.components.DailyGoalProgressRing
+import com.example.ui.components.EmptyStatePanel
 import com.example.ui.components.NovelFormDialog
+import com.example.ui.components.OverflowAction
 import com.example.ui.components.PreviewDetailDialog
 import com.example.ui.components.WallpaperBackground
+import com.example.ui.components.hairlineBorder
+import com.example.ui.theme.tabularNums
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -154,7 +159,7 @@ fun LibraryScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Studio Penulisan Novel & Catatan",
+                                    text = "Ruang Tulis Novel",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -179,7 +184,7 @@ fun LibraryScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Settings,
-                                contentDescription = "Pengaturan, Wallpaper & Kelola Data"
+                                contentDescription = "Pengaturan"
                             )
                         }
                     }
@@ -211,35 +216,36 @@ fun LibraryScreen(
                         // Literary Hero & Daily Writing Goal Ring Card
                         Surface(
                             onClick = { showDailyGoalDialog = true },
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             shape = RoundedCornerShape(22.dp),
-                            tonalElevation = 2.dp,
+                            border = hairlineBorder(alpha = 0.45f),
+                            tonalElevation = 1.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("daily_goal_hero_card")
                         ) {
                             Row(
-                                modifier = Modifier.padding(18.dp),
+                                modifier = Modifier.padding(20.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Column(
                                     modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.AutoAwesome,
+                                            imageVector = Icons.Outlined.TrackChanges,
                                             contentDescription = null,
                                             tint = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
-                                            text = "Target Menulis Hari Ini",
+                                            text = "Target Harian",
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -247,28 +253,28 @@ fun LibraryScreen(
                                     }
                                     Text(
                                         text = "$todayWords / ${settings.dailyWordGoal} kata",
-                                        style = MaterialTheme.typography.headlineSmall,
+                                        style = MaterialTheme.typography.headlineSmall.tabularNums(),
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
                                     Text(
                                         text = if (remainingToday == 0) {
-                                            "Hebat! Target harian sudah tercapai."
+                                            "Target hari ini tercapai."
                                         } else {
-                                            "Tersisa $remainingToday kata lagi • Ketuk untuk atur"
+                                            "Sisa $remainingToday kata lagi • Ketuk untuk ubah"
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                     )
                                     Spacer(Modifier.height(4.dp))
                                     Surface(
-                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.45f),
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.42f),
                                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Text(
-                                            text = "${novels.size} Naskah • $totalWordsAll Total Kata",
-                                            style = MaterialTheme.typography.labelSmall,
+                                            text = "${novels.size} Naskah • $totalWordsAll Kata",
+                                            style = MaterialTheme.typography.labelSmall.tabularNums(),
                                             fontWeight = FontWeight.Medium,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                         )
@@ -278,7 +284,7 @@ fun LibraryScreen(
                                 DailyGoalProgressRing(
                                     wordsToday = todayWords,
                                     goalWords = settings.dailyWordGoal,
-                                    size = 90.dp,
+                                    size = 88.dp,
                                     strokeWidth = 9.dp,
                                     modifier = Modifier.testTag("daily_goal_progress_ring")
                                 )
@@ -290,10 +296,10 @@ fun LibraryScreen(
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            placeholder = { Text("Cari judul novel, genre, atau penulis...") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            placeholder = { Text("Cari judul, genre, atau penulis...") },
+                            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                             singleLine = true,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -317,34 +323,11 @@ fun LibraryScreen(
 
                     if (filteredNovels.isEmpty()) {
                         item {
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                shape = RoundedCornerShape(20.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(28.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(40.dp)
-                                    )
-                                    Text(
-                                        text = "Belum ada naskah yang cocok",
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        text = "Ketuk tombol \"Novel Baru\" untuk mulai menulis karya pertamamu.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
+                            EmptyStatePanel(
+                                icon = Icons.AutoMirrored.Filled.MenuBook,
+                                title = "Belum ada naskah yang cocok",
+                                subtitle = "Ketuk \"Novel Baru\" untuk mulai menulis karya pertamamu."
+                            )
                         }
                     } else {
                         items(filteredNovels, key = { it.novel.id }) { item ->
@@ -426,7 +409,7 @@ fun LibraryScreen(
     deletingNovel?.let { novel ->
         ConfirmDeleteDialog(
             title = "Hapus Novel?",
-            message = "Novel \"${novel.title}\" beserta seluruh bab dan catatannya akan dihapus permanen dari SQLite.",
+            message = "Novel \"${novel.title}\" beserta seluruh bab dan catatannya akan dihapus permanen dari perangkat.",
             onDismiss = { deletingNovel = null },
             onConfirm = {
                 onDeleteNovel(novel.id)
@@ -448,23 +431,28 @@ private fun NovelBookCard(
     val progress = (item.totalWords.toFloat() / novel.targetWords.coerceAtLeast(1)).coerceIn(0f, 1f)
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = hairlineBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onOpen)
             .testTag("novel_card_${novel.id}")
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Literary Spine Accent
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+        ) {
+            // Adaptive Literary Spine Accent
             Box(
                 modifier = Modifier
-                    .width(10.dp)
-                    .height(168.dp)
+                    .width(8.dp)
+                    .fillMaxHeight()
                     .background(Color(novel.coverColorHex))
             )
 
@@ -472,14 +460,14 @@ private fun NovelBookCard(
                 modifier = Modifier
                     .weight(1f)
                     .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                         Text(
                             text = novel.title,
                             style = MaterialTheme.typography.titleLarge,
@@ -487,15 +475,17 @@ private fun NovelBookCard(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${novel.genre} • Oleh ${novel.author}",
+                            text = "${novel.genre} • ${novel.author}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = novel.status,
@@ -516,19 +506,19 @@ private fun NovelBookCard(
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
                             text = "${item.chapterCount} Bab • ${item.noteCount} Catatan",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.tabularNums(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "${item.totalWords} / ${novel.targetWords} kata",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.tabularNums(),
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -558,30 +548,20 @@ private fun NovelBookCard(
                             )
                         }
                     )
-                    Row {
-                        IconButton(onClick = onView) {
-                            Icon(
-                                imageVector = Icons.Default.Visibility,
-                                contentDescription = "Lihat Detail Novel",
-                                modifier = Modifier.size(20.dp)
+                    CardOverflowMenu(
+                        contentDescription = "Menu aksi novel ${novel.title}",
+                        actions = listOf(
+                            OverflowAction("Lihat Detail", Icons.Outlined.Visibility, onClick = onView),
+                            OverflowAction("Ubah Info", Icons.Outlined.Edit, onClick = onEdit),
+                            OverflowAction(
+                                label = "Hapus Novel",
+                                icon = Icons.Outlined.DeleteOutline,
+                                onClick = onDelete,
+                                isDestructive = true,
+                                showDividerBefore = true
                             )
-                        }
-                        IconButton(onClick = onEdit) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Novel",
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        IconButton(onClick = onDelete) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteOutline,
-                                contentDescription = "Hapus Novel",
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                        )
+                    )
                 }
             }
         }

@@ -36,7 +36,8 @@ private val LightColorScheme = lightColorScheme(
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline
+    outline = LightOutline,
+    outlineVariant = LightOutlineVariant
 )
 
 private val SepiaColorScheme = lightColorScheme(
@@ -55,7 +56,8 @@ private val SepiaColorScheme = lightColorScheme(
     onSurface = SepiaOnSurface,
     surfaceVariant = SepiaSurfaceVariant,
     onSurfaceVariant = SepiaOnSurfaceVariant,
-    outline = SepiaOutline
+    outline = SepiaOutline,
+    outlineVariant = SepiaOutlineVariant
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -74,7 +76,8 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline
+    outline = DarkOutline,
+    outlineVariant = DarkOutlineVariant
 )
 
 private fun deriveHslColor(baseArgb: Int, hueShift: Float, saturation: Float, lightness: Float): Color {

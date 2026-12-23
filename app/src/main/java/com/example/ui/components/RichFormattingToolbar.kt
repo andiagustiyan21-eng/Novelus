@@ -66,7 +66,7 @@ fun RichFormattingToolbar(
         tonalElevation = 4.dp,
         shadowElevation = 6.dp
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -92,7 +92,10 @@ fun RichFormattingToolbar(
                 onClick = onRedo
             )
 
-            VerticalDivider(modifier = Modifier.height(24.dp).padding(horizontal = 4.dp))
+            VerticalDivider(
+                modifier = Modifier.height(22.dp).padding(horizontal = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
 
             FormatIconButton(
                 icon = Icons.Default.FormatBold,
@@ -137,7 +140,10 @@ fun RichFormattingToolbar(
                 onClick = { onToggleFormat(FormatType.QUOTE) }
             )
 
-            VerticalDivider(modifier = Modifier.height(24.dp).padding(horizontal = 4.dp))
+            VerticalDivider(
+                modifier = Modifier.height(22.dp).padding(horizontal = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
 
             val alignIcon = when (alignment) {
                 TextAlignmentMode.LEFT -> Icons.AutoMirrored.Filled.FormatAlignLeft
@@ -173,7 +179,10 @@ fun RichFormattingToolbar(
                 onClick = onInsertDialogueTemplate
             )
 
-            VerticalDivider(modifier = Modifier.height(24.dp).padding(horizontal = 4.dp))
+            VerticalDivider(
+                modifier = Modifier.height(22.dp).padding(horizontal = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
 
             FormatIconButton(
                 icon = Icons.Default.Search,
@@ -188,8 +197,9 @@ fun RichFormattingToolbar(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                border = hairlineBorder(alpha = 0.5f),
                 modifier = Modifier
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 6.dp)
                     .testTag("toolbar_ai_assist")
             ) {
                 Row(

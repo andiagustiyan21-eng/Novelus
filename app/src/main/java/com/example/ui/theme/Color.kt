@@ -19,6 +19,7 @@ val LightOnSurface = Color(0xFF1E1A17)
 val LightSurfaceVariant = Color(0xFFF0E9DC)
 val LightOnSurfaceVariant = Color(0xFF564D45)
 val LightOutline = Color(0xFFD7CDBE)
+val LightOutlineVariant = Color(0xFFE5DDD0)
 
 // Sepia Mode — "Perkamen Klasik" (Warm Literary Vellum & Sienna)
 val SepiaPrimary = Color(0xFF8A4B22)
@@ -37,6 +38,7 @@ val SepiaOnSurface = Color(0xFF35281E)
 val SepiaSurfaceVariant = Color(0xFFE9DCC0)
 val SepiaOnSurfaceVariant = Color(0xFF635040)
 val SepiaOutline = Color(0xFFCBBBA0)
+val SepiaOutlineVariant = Color(0xFFDDD0B8)
 
 // Dark Mode — "Tinta Malam" (Deep Midnight Charcoal & Warm Gold)
 val DarkPrimary = Color(0xFFE3B26B)
@@ -55,6 +57,7 @@ val DarkOnSurface = Color(0xFFEBE5DC)
 val DarkSurfaceVariant = Color(0xFF252B38)
 val DarkOnSurfaceVariant = Color(0xFFC4BCB0)
 val DarkOutline = Color(0xFF3A4254)
+val DarkOutlineVariant = Color(0xFF2C3344)
 
 // Curated Novel Cover Accent Palette
 val NovelCoverColors = listOf(
