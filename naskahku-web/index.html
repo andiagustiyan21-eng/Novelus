@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NaskahKu — Ruang Tulis Novel</title>
+  <meta name="description" content="Studio penulisan novel, manajemen bab, catatan cerita, target menulis harian, dan asisten AI opsional yang berjalan langsung di browser." />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Lora:ital,wght@0,400..700;1,400..600&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Background Wallpaper & Adaptive Scrim -->
+  <div id="wallpaper-layer" class="wallpaper-layer" aria-hidden="true"></div>
+  <div id="wallpaper-scrim" class="wallpaper-scrim" aria-hidden="true"></div>
+
+  <!-- App Root -->
+  <div id="app" class="app-shell">
+    <!-- ==================== LIBRARY VIEW ==================== -->
+    <section id="view-library" class="view is-active" aria-label="Rak Buku">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand-group">
+            <img src="./assets/logo.png" alt="Logo NaskahKu" class="brand-logo" />
+            <div>
+              <h1 class="brand-title">NaskahKu</h1>
+              <p class="brand-subtitle">Ruang Tulis Novel</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="icon-btn" id="btn-cycle-theme-lib" title="Ganti Mode Tampilan" aria-label="Ganti Mode Tampilan">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-open-settings-lib" title="Pengaturan" aria-label="Pengaturan">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container main-pad">
+        <!-- Daily Goal Hero -->
+        <button type="button" id="hero-daily-goal" class="hero-card" aria-label="Atur Target Menulis Harian">
+          <div class="hero-text">
+            <span class="hero-eyebrow">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2Zm0 4a6 6 0 1 0 6 6h-2a4 4 0 1 1-4-4V6Zm0 4a2 2 0 1 0 2 2 2 2 0 0 0-2-2Z"/></svg>
+              Target Harian
+            </span>
+            <strong id="hero-goal-words" class="hero-value tnum">0 / 1000 kata</strong>
+            <span id="hero-goal-sub" class="hero-sub">Sisa 1000 kata lagi • Ketuk untuk ubah</span>
+            <span id="hero-library-pill" class="hero-pill tnum">0 Naskah • 0 Kata</span>
+          </div>
+          <div class="ring-wrap" id="daily-goal-ring" aria-hidden="true">
+            <svg viewBox="0 0 100 100" class="progress-ring">
+              <circle class="ring-track" cx="50" cy="50" r="41" />
+              <circle id="daily-ring-arc" class="ring-fill" cx="50" cy="50" r="41" />
+            </svg>
+            <div class="ring-label">
+              <span id="daily-ring-pct" class="ring-pct tnum">0%</span>
+              <span id="daily-ring-caption" class="ring-caption">target</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Search & Filter -->
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+            <input type="search" id="lib-search" placeholder="Cari judul, genre, atau penulis..." autocomplete="off" />
+          </div>
+          <button type="button" class="btn-primary btn-desktop-new" id="btn-new-novel-top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+            Novel Baru
+          </button>
+        </div>
+
+        <div id="lib-status-filters" class="chip-scroll" role="tablist" aria-label="Filter status novel"></div>
+
+        <!-- Novel List Grid -->
+        <div id="novel-list" class="card-grid"></div>
+      </main>
+
+      <button type="button" class="fab" id="fab-new-novel" aria-label="Novel Baru">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+        <span>Novel Baru</span>
+      </button>
+    </section>
+
+    <!-- ==================== WORKSPACE VIEW ==================== -->
+    <section id="view-workspace" class="view" aria-label="Workspace Novel">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="ws-logo-trigger" id="btn-ws-drawer" title="Buka Navigasi Workspace" aria-label="Buka navigasi Workspace" aria-controls="ws-drawer" aria-expanded="false">
+              <img src="./assets/logo.png" alt="NaskahKu" class="brand-logo ws-logo-img" />
+            </button>
+            <div class="topbar-titles">
+              <h2 id="ws-novel-title" class="topbar-title">Naskah Novel</h2>
+              <p id="ws-novel-stats" class="topbar-sub tnum">0 Bab • 0 kata</p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="icon-btn" id="btn-ws-export" title="Unduh Naskah (.txt)" aria-label="Unduh Naskah TXT">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2Zm7-18v12.17l3.59-3.58L17 12l-5 5-5-5 1.41-1.41L11 14.17V2h2Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-cycle-theme-ws" title="Ganti Mode Tampilan" aria-label="Ganti Mode Tampilan">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-open-settings-ws" title="Pengaturan" aria-label="Pengaturan">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container main-pad ws-main">
+        <!-- Tab Panels -->
+        <div id="ws-tab-chapters" class="tab-panel is-active">
+          <div class="section-bar">
+            <h3 class="section-label">Daftar Bab</h3>
+            <button type="button" class="btn-primary btn-sm" id="btn-new-chapter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+              Bab Baru
+            </button>
+          </div>
+          <div id="chapter-list" class="stack-md"></div>
+        </div>
+
+        <div id="ws-tab-notes" class="tab-panel">
+          <div class="section-bar">
+            <h3 class="section-label">Catatan Cerita</h3>
+            <button type="button" class="btn-primary btn-sm" id="btn-new-note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/></svg>
+              Catatan Baru
+            </button>
+          </div>
+          <div id="note-cat-filters" class="chip-scroll"></div>
+          <div id="note-list" class="card-grid"></div>
+        </div>
+
+        <div id="ws-tab-ai" class="tab-panel">
+          <div class="segmented" role="tablist" aria-label="Mode Studio Gemini">
+            <button type="button" class="seg-btn is-active" data-ai-mode="tools">Alat Cepat Novel</button>
+            <button type="button" class="seg-btn" data-ai-mode="chat">Chat Editor AI</button>
+          </div>
+
+          <div id="ai-mode-tools" class="stack-md">
+            <div class="surface-card stack-md">
+              <div>
+                <h3 class="card-title">Studio Gemini</h3>
+                <p id="ai-context-label" class="muted small">Konteks aktif: Novel</p>
+              </div>
+              <label class="field">
+                <span class="field-label">Ide atau arahan adegan</span>
+                <textarea id="ai-prompt-input" rows="3" placeholder="Misal: Buat karakter antagonis pelukis misterius..."></textarea>
+              </label>
+              <span class="muted small">Pilih alat cepat</span>
+              <div id="ai-action-grid" class="ai-grid"></div>
+            </div>
+            <div id="ai-output-area"></div>
+          </div>
+
+          <div id="ai-mode-chat" class="stack-md is-hidden">
+            <div class="section-bar">
+              <h3 class="card-title">Diskusi Kreatif</h3>
+              <button type="button" class="btn-outline btn-sm is-hidden" id="btn-clear-chat">Bersihkan</button>
+            </div>
+            <div id="ai-chat-list" class="stack-sm"></div>
+            <form id="ai-chat-form" class="chat-composer">
+              <input type="text" id="ai-chat-input" placeholder="Tanya Gemini tentang ceritamu..." autocomplete="off" />
+              <button type="submit" class="btn-primary btn-icon-label" aria-label="Kirim Pesan">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2 .01 7Z"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div id="ws-tab-stats" class="tab-panel stack-md">
+          <div class="surface-card stack-md">
+            <h3 class="card-title">Progres Naskah</h3>
+            <div class="stats-row">
+              <strong id="stats-total-words" class="hero-value tnum">0 kata</strong>
+              <span id="stats-percent" class="accent-label tnum">0% dari 40000</span>
+            </div>
+            <div class="linear-progress"><div id="stats-progress-bar" class="linear-fill"></div></div>
+            <p id="stats-meta" class="muted small tnum">Estimasi baca ~1 menit • Target harian 1000 kata</p>
+          </div>
+
+          <div class="surface-card sprint-card">
+            <div class="card-header-inline">
+              <svg class="accent-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 1H9v2h6V1Zm-4 13h2V8h-2v6Zm8.03-6.61 1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61ZM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7Z"/></svg>
+              <h3 class="card-title">Sprint Menulis</h3>
+            </div>
+            <div class="sprint-ring-wrap">
+              <svg viewBox="0 0 100 100" class="progress-ring sprint-svg">
+                <circle class="ring-track" cx="50" cy="50" r="42" />
+                <circle id="sprint-ring-arc" class="ring-fill" cx="50" cy="50" r="42" />
+              </svg>
+              <div class="ring-label">
+                <span id="sprint-time" class="sprint-time tnum">25:00</span>
+                <span id="sprint-status" class="ring-caption">Siap dimulai</span>
+              </div>
+            </div>
+            <div id="sprint-presets" class="chip-row-center"></div>
+            <div class="sprint-actions">
+              <button type="button" class="btn-primary flex-1" id="btn-sprint-toggle">Mulai Sprint</button>
+              <button type="button" class="btn-outline" id="btn-sprint-reset" title="Reset Timer" aria-label="Reset Timer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card stack-sm">
+            <h3 class="card-title">Ringkasan Catatan</h3>
+            <div id="stats-notes-breakdown" class="breakdown-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Workspace Left Side Tab / Drawer -->
+      <div id="ws-drawer-backdrop" class="ws-drawer-backdrop" aria-hidden="true"></div>
+      <aside id="ws-drawer" class="ws-drawer" aria-label="Navigasi Workspace" aria-hidden="true">
+        <div class="ws-drawer-header">
+          <div class="ws-drawer-brand">
+            <img src="./assets/logo.png" alt="Logo NaskahKu" class="brand-logo ws-drawer-logo" />
+            <div class="ws-drawer-titles">
+              <span class="ws-drawer-app">NaskahKu</span>
+              <span id="ws-drawer-novel-title" class="ws-drawer-novel">Naskah Novel</span>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="btn-ws-drawer-close" title="Tutup Navigasi" aria-label="Tutup navigasi">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+          </button>
+        </div>
+
+        <nav class="ws-drawer-nav" aria-label="Menu Workspace">
+          <span class="ws-drawer-section">Workspace</span>
+          <button type="button" class="ws-drawer-item is-active" data-ws-tab="chapters">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2ZM6 4h5v8l-2.5-1.5L6 12V4Z"/></svg>
+            <span>Naskah</span>
+          </button>
+          <button type="button" class="ws-drawer-item" data-ws-tab="notes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2Zm0 16H5V5h14v14ZM7 7h10v2H7V7Zm0 4h10v2H7v-2Zm0 4h7v2H7v-2Z"/></svg>
+            <span>Catatan</span>
+          </button>
+          <button type="button" class="ws-drawer-item" data-ws-tab="ai">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9Zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5ZM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15Z"/></svg>
+            <span>AI Gemini</span>
+          </button>
+          <button type="button" class="ws-drawer-item" data-ws-tab="stats">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99l1.5 1.5Z"/></svg>
+            <span>Progres</span>
+          </button>
+        </nav>
+
+        <div class="ws-drawer-footer">
+          <button type="button" class="ws-drawer-item" id="btn-drawer-library">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/></svg>
+            <span>Kembali ke Rak Buku</span>
+          </button>
+          <button type="button" class="ws-drawer-item" id="btn-drawer-settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 14 2h-4c-.25 0-.46.18-.5.42l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66Z"/></svg>
+            <span>Pengaturan</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== EDITOR VIEW ==================== -->
+    <section id="view-editor" class="view" aria-label="Editor Naskah">
+      <header id="editor-topbar" class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn" id="btn-ed-back" title="Simpan & Kembali" aria-label="Simpan dan Kembali">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/></svg>
+            </button>
+            <div class="topbar-titles">
+              <h2 id="ed-header-title" class="topbar-title">Bab</h2>
+              <p id="ed-save-status" class="save-indicator tnum">
+                <span class="save-dot" id="ed-save-dot"></span>
+                <span id="ed-status-text">0 kata • ~1 mnt • Tersimpan</span>
+              </p>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="icon-btn" id="btn-ed-read" title="Mode Baca" aria-label="Mode Baca">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-ed-focus" title="Mode Fokus Zen" aria-label="Mode Fokus Zen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4Zm-7 7H3v4c0 1.1.9 2 2 2h4v-2H5v-4ZM5 5h4V3H5c-1.1 0-2 .9-2 2v4h2V5Zm14-2h-4v2h4v4h2V5c0-1.1-.9-2-2-2Zm0 16h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-ed-download" title="Unduh TXT" aria-label="Unduh file TXT">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2Zm7-18v12.17l3.59-3.58L17 12l-5 5-5-5 1.41-1.41L11 14.17V2h2Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" id="btn-ed-save" title="Simpan Sekarang" aria-label="Simpan Sekarang">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Focus Mode Exit Pill -->
+      <button type="button" id="btn-exit-focus" class="focus-exit-pill is-hidden">
+        <span id="focus-word-count" class="tnum">0 kata</span> • Keluar Fokus
+      </button>
+
+      <!-- Find & Replace Bar -->
+      <div id="ed-find-bar" class="find-bar is-hidden">
+        <div class="find-inner">
+          <input type="text" id="find-query" placeholder="Cari kata..." />
+          <input type="text" id="replace-query" placeholder="Ganti jadi..." />
+          <button type="button" class="btn-primary btn-sm" id="btn-replace-all">Ganti Semua</button>
+          <button type="button" class="icon-btn" id="btn-close-find" aria-label="Tutup Pencarian">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Paper Canvas -->
+      <main class="editor-scroll">
+        <article class="editor-paper">
+          <input type="text" id="ed-title" class="ed-title-input" placeholder="Judul Bab..." aria-label="Judul dokumen" />
+          <input type="text" id="ed-subtitle" class="ed-subtitle-input" placeholder="Ringkasan adegan (opsional)..." aria-label="Subjudul dokumen" />
+          <div id="ed-body" class="ed-body" contenteditable="true" spellcheck="true" data-placeholder="Mulai mengetik ceritamu di sini..."></div>
+        </article>
+      </main>
+
+      <!-- Rich Formatting Toolbar -->
+      <div id="editor-toolbar" class="format-toolbar" role="toolbar" aria-label="Format Teks">
+        <div class="format-toolbar-inner">
+          <button type="button" class="fmt-btn" data-cmd="undo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan">↩</button>
+          <button type="button" class="fmt-btn" data-cmd="redo" title="Ulangi (Ctrl+Y)" aria-label="Ulangi">↪</button>
+          <span class="fmt-divider"></span>
+          <button type="button" class="fmt-btn" data-cmd="bold" title="Tebal (Ctrl+B)" aria-label="Tebal"><strong>B</strong></button>
+          <button type="button" class="fmt-btn" data-cmd="italic" title="Miring (Ctrl+I)" aria-label="Miring"><em>I</em></button>
+          <button type="button" class="fmt-btn" data-cmd="underline" title="Garis Bawah (Ctrl+U)" aria-label="Garis Bawah"><u>U</u></button>
+          <button type="button" class="fmt-btn" data-cmd="h1" title="Judul Bab H1" aria-label="Judul H1">H1</button>
+          <button type="button" class="fmt-btn" data-cmd="h2" title="Subjudul H2" aria-label="Subjudul H2">H2</button>
+          <button type="button" class="fmt-btn" data-cmd="blockquote" title="Kutipan" aria-label="Kutipan">❝</button>
+          <span class="fmt-divider"></span>
+          <button type="button" class="fmt-btn" id="btn-ed-align" title="Ubah Perataan" aria-label="Perataan Teks">≡</button>
+          <button type="button" class="fmt-btn" data-cmd="bullet" title="Daftar Poin" aria-label="Sisipkan Poin">•</button>
+          <button type="button" class="fmt-btn" data-cmd="scene" title="Pembatas Adegan" aria-label="Pembatas Adegan">* * *</button>
+          <button type="button" class="fmt-btn" data-cmd="dialogue" title="Tanda Kutip Dialog" aria-label="Sisipkan Dialog">“ ”</button>
+          <span class="fmt-divider"></span>
+          <button type="button" class="fmt-btn" id="btn-ed-find" title="Cari & Ganti (Ctrl+F)" aria-label="Cari dan Ganti">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+          </button>
+          <button type="button" class="fmt-ai-pill" id="btn-ed-ai">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9Zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5Z"/></svg>
+            Gemini
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS VIEW ==================== -->
+    <section id="view-settings" class="view" aria-label="Pengaturan">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn" id="btn-set-back" title="Kembali" aria-label="Kembali">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/></svg>
+            </button>
+            <h2 class="topbar-title">Pengaturan</h2>
+          </div>
+        </div>
+      </header>
+
+      <main class="container main-pad stack-md">
+        <!-- 1. Mode Tampilan -->
+        <div class="surface-card stack-sm">
+          <h3 class="card-title">Mode Tampilan</h3>
+          <div id="set-theme-grid" class="option-grid-2"></div>
+        </div>
+
+        <!-- 2. Warna Aksen -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">Warna Aksen</h3>
+          <div id="set-accent-grid" class="option-grid-2"></div>
+          <div class="custom-accent-row">
+            <input type="color" id="set-accent-color" value="#7C3A2D" aria-label="Pilih Warna Aksen Kustom" />
+            <input type="text" id="set-accent-hex" value="#7C3A2D" maxlength="7" aria-label="Kode Hex Warna Aksen" />
+            <button type="button" class="btn-outline btn-sm" id="btn-apply-accent-hex">Terapkan</button>
+          </div>
+        </div>
+
+        <!-- 3. Wallpaper Latar -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">Wallpaper Latar</h3>
+          <div id="set-wallpaper-row" class="wallpaper-row"></div>
+          <input type="file" id="set-wallpaper-file" accept="image/*" class="is-hidden" />
+          <label class="field">
+            <span class="field-label tnum">Lapisan Keterbacaan: <span id="set-scrim-val">72%</span></span>
+            <input type="range" id="set-scrim-range" min="25" max="95" value="72" />
+          </label>
+        </div>
+
+        <!-- 4. Tipografi & Ruang Tulis -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">Tipografi & Ruang Tulis</h3>
+          <div class="stack-xs">
+            <span class="field-label">Font Menu & Antarmuka</span>
+            <div id="set-ui-fonts" class="chip-wrap"></div>
+          </div>
+          <div class="preview-box" id="preview-ui-font">Pratinjau Menu: NaskahKu • Bab Baru • Pengaturan</div>
+          <hr class="hairline" />
+          <div class="stack-xs">
+            <span class="field-label">Font Editor Naskah</span>
+            <div id="set-editor-fonts" class="chip-wrap"></div>
+          </div>
+          <label class="field">
+            <span class="field-label tnum">Ukuran Huruf Naskah: <span id="set-fontsize-val">17px</span></span>
+            <input type="range" id="set-fontsize-range" min="14" max="24" value="17" />
+          </label>
+          <div class="stack-xs">
+            <span class="field-label">Spasi Baris</span>
+            <div id="set-lineheight-chips" class="chip-wrap"></div>
+          </div>
+          <div class="preview-box" id="preview-editor-font">Angin senja membawa aroma laut ke beranda mercusuar, tempat kata-kata bermula.</div>
+          <hr class="hairline" />
+          <div class="stack-xs">
+            <span class="field-label">Target Kata Harian</span>
+            <div id="set-goal-chips" class="chip-wrap"></div>
+          </div>
+          <label class="toggle-row">
+            <span>Tampilkan hitung kata di editor</span>
+            <input type="checkbox" id="set-show-wordcount" checked />
+          </label>
+        </div>
+
+        <!-- 5. API Key Gemini Opsional -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">API Key Gemini (Opsional)</h3>
+          <p class="muted small">Kunci hanya disimpan secara lokal di browser Anda untuk memanggil fitur Studio Gemini dan Chat Editor AI. Website tidak pernah menanam kunci rahasia di kode publik.</p>
+          <div class="api-key-row">
+            <input type="password" id="set-gemini-key" placeholder="Masukkan API key Gemini Anda..." autocomplete="off" />
+            <button type="button" class="btn-primary btn-sm" id="btn-save-gemini-key">Simpan</button>
+            <button type="button" class="btn-outline btn-sm" id="btn-clear-gemini-key">Hapus</button>
+          </div>
+          <p id="set-gemini-status" class="muted small">Status: Belum diatur</p>
+        </div>
+
+        <!-- 6. Cadangan & Pemulihan JSON -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">Cadangan Data (JSON)</h3>
+          <p class="muted small">Seluruh naskah tersimpan di browser ini. Ekspor file JSON untuk memindahkan naskah ke perangkat atau browser lain.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary btn-sm" id="btn-export-json">Ekspor Cadangan JSON</button>
+            <button type="button" class="btn-outline btn-sm" id="btn-import-json">Impor Cadangan JSON</button>
+            <input type="file" id="import-json-file" accept=".json,application/json" class="is-hidden" />
+          </div>
+        </div>
+
+        <!-- 7. Arsip & Kelola Naskah -->
+        <div class="surface-card stack-md">
+          <h3 class="card-title">Arsip & Kelola Naskah</h3>
+          <p id="archive-summary" class="muted small tnum">Tersimpan: 0 Novel • 0 Bab • 0 Catatan</p>
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn is-active" data-archive-tab="novels">Novel</button>
+            <button type="button" class="seg-btn" data-archive-tab="chapters">Bab</button>
+            <button type="button" class="seg-btn" data-archive-tab="notes">Catatan</button>
+          </div>
+          <div id="archive-list" class="stack-sm"></div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Shared Modal Overlay -->
+  <div id="modal-backdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Judul</h3>
+        <button type="button" class="icon-btn" id="btn-modal-close" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Overflow Menu Popover -->
+  <div id="overflow-menu" class="overflow-menu is-hidden" role="menu"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
